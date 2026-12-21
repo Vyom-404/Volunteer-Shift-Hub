@@ -18,31 +18,34 @@ Hibernate updates the schema on startup (`spring.jpa.hibernate.ddl-auto=update`)
 
 ## API
 
-All request bodies are JSON. Create and update requests are validated: required
-text fields cannot be blank, email addresses must be valid, and shift organizer
-IDs must be positive. Responses use DTOs and do not expose JPA entity graphs.
+All request bodies are JSON. Create and replace requests require valid fields;
+patch requests validate any supplied fields. Responses use DTOs and do not expose
+JPA entity graphs. Creates return 201, reads and updates return 200, invalid input
+returns 400, missing records or owners return 404, and conflicting emails return
+409. Empty searches and lists return an empty array.
 
 | Method | Path | Description |
 | --- | --- | --- |
-| POST | `/api/organizers` | Create an organizer profile |
-| GET | `/api/organizers` | List profiles; optional `?cause=environment` filter |
-| GET | `/api/organizers/{organizerId}` | Get one profile |
-| PUT | `/api/organizers/{organizerId}` | Replace profile fields |
-| DELETE | `/api/organizers/{organizerId}` | Delete a profile and its shifts |
-| POST | `/api/shifts` | Create a shift with an existing `organizerId` |
-| GET | `/api/shifts` | List shifts; optional `?tag=cleanup` filter |
-| GET | `/api/shifts/{shiftId}` | Get one shift |
-| PUT | `/api/shifts/{shiftId}` | Replace shift fields and owner |
-| DELETE | `/api/shifts/{shiftId}` | Delete a shift |
-| GET | `/api/shifts/organizer/{organizerId}` | List an organizer's shifts |
-| GET | `/api/shifts/organizer/{organizerId}/{shiftId}` | Get a shift through its owner |
+| POST | `/api/profiles` | Create an organizer profile (`create`, `OrganizerProfileCreateRequest`) |
+| GET | `/api/profiles` | List profiles (`findAll`) |
+| GET | `/api/profiles/{id}` | Get one profile (`findById`) |
+| PUT | `/api/profiles/{id}` | Replace profile fields (`replace`, `OrganizerProfileReplaceRequest`) |
+| PATCH | `/api/profiles/{id}` | Partially update profile fields (`patch`, `OrganizerProfilePatchRequest`) |
+| GET | `/api/profiles/search?tag=environment` | Find profiles by cause (`searchByTag`) |
+| POST | `/api/listings` | Create a shift (`create`, `VolunteerShiftCreateRequest`) |
+| GET | `/api/listings` | List shifts (`findAll`) |
+| GET | `/api/listings/{id}` | Get one shift (`findById`) |
+| PUT | `/api/listings/{id}` | Replace shift fields and owner (`replace`, `VolunteerShiftReplaceRequest`) |
+| PATCH | `/api/listings/{id}` | Partially update shift fields (`patch`, `VolunteerShiftPatchRequest`) |
+| GET | `/api/listings/search?tag=cleanup` | Find shifts by tag (`searchByTag`) |
+| GET | `/api/listings/by-owner/{ownerId}` | List an owner's shifts (`findByOwnerId`) |
 
 ## Sample flow
 
 Create the organizer:
 
 ```sh
-curl -X POST http://localhost:8080/api/organizers \
+curl -X POST http://localhost:8080/api/profiles \
   -H 'Content-Type: application/json' \
   -d '{"organizationName":"River Cleanup Collective","contactEmail":"river-team@example.test","mission":"Organizes riverside cleanups","causes":["environment"]}'
 ```
@@ -50,7 +53,7 @@ curl -X POST http://localhost:8080/api/organizers \
 Use the returned organizer `id` to create a listing:
 
 ```sh
-curl -X POST http://localhost:8080/api/shifts \
+curl -X POST http://localhost:8080/api/listings \
   -H 'Content-Type: application/json' \
   -d '{"title":"Riverside sorting shift","description":"Saturday 09:00 at the east entrance","causeTags":["cleanup"],"organizerId":1}'
 ```
@@ -58,9 +61,10 @@ curl -X POST http://localhost:8080/api/shifts \
 Search by tag and retrieve the shift under its organizer:
 
 ```sh
-curl 'http://localhost:8080/api/shifts?tag=cleanup'
-curl 'http://localhost:8080/api/shifts/organizer/1/1'
+curl 'http://localhost:8080/api/profiles/search?tag=environment'
+curl 'http://localhost:8080/api/listings/search?tag=cleanup'
+curl 'http://localhost:8080/api/listings/by-owner/1'
 ```
 
-Authentication, pagination, global error handling, event publishing, capacity,
-sign-ups, and cancellations are outside this lab's scope.
+Authentication, pagination, event publishing, capacity, sign-ups, and
+cancellations are outside this lab's scope.
