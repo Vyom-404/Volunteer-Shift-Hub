@@ -7,14 +7,15 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/organizers")
+@RequestMapping("/api/profiles")
 public class OrganizerProfileController {
     private final OrganizerProfileService service;
     public OrganizerProfileController(OrganizerProfileService service) { this.service = service; }
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
-    public OrganizerProfileResponse createOrganizerProfile(@Valid @RequestBody OrganizerProfileRequest request) { return service.create(request); }
-    @GetMapping public List<OrganizerProfileResponse> getOrganizerProfiles(@RequestParam(required = false) String cause) { return cause == null ? service.all() : service.byCause(cause); }
-    @GetMapping("/{organizerId}") public OrganizerProfileResponse getOrganizerProfile(@PathVariable Long organizerId) { return service.get(organizerId); }
-    @PutMapping("/{organizerId}") public OrganizerProfileResponse updateOrganizerProfile(@PathVariable Long organizerId, @Valid @RequestBody OrganizerProfileRequest request) { return service.update(organizerId, request); }
-    @DeleteMapping("/{organizerId}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteOrganizerProfile(@PathVariable Long organizerId) { service.delete(organizerId); }
+    public OrganizerProfileResponse create(@Valid @RequestBody OrganizerProfileRequest request) { return service.create(request); }
+    @GetMapping public List<OrganizerProfileResponse> findAll() { return service.findAll(); }
+    @GetMapping("/{id}") public OrganizerProfileResponse findById(@PathVariable Long id) { return service.findById(id); }
+    @PutMapping("/{id}") public OrganizerProfileResponse replace(@PathVariable Long id, @Valid @RequestBody OrganizerProfileRequest request) { return service.replace(id, request); }
+    @PatchMapping("/{id}") public OrganizerProfileResponse patch(@PathVariable Long id, @Valid @RequestBody OrganizerProfilePatchRequest request) { return service.patch(id, request); }
+    @GetMapping("/search") public List<OrganizerProfileResponse> searchByTag(@RequestParam String tag) { return service.searchByTag(tag); }
 }
