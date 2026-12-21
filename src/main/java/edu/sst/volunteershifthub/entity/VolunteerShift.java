@@ -13,7 +13,7 @@ public class VolunteerShift {
     @Column(nullable = false, length = 4000)
     private String description;
     @ElementCollection
-    @CollectionTable(name = "volunteer_shift_cause_tags", joinColumns = @JoinColumn(name = "shift_id"))
+    @CollectionTable(name = "volunteer_shift_cause_tags", joinColumns = @JoinColumn(name = "shift_id"), indexes = @Index(name = "idx_volunteer_shift_cause_tag", columnList = "cause_tag"))
     @Column(name = "cause_tag", nullable = false)
     private List<String> causeTags = new ArrayList<>();
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
