@@ -1,6 +1,7 @@
 package edu.sst.volunteershifthub.controller;
 
 import edu.sst.volunteershifthub.service.ResourceNotFoundException;
+import edu.sst.volunteershifthub.service.EmailConflictException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -24,5 +25,10 @@ public class ApiExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail conflict(DataIntegrityViolationException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "A record conflicts with existing data");
+    }
+
+    @ExceptionHandler(EmailConflictException.class)
+    ProblemDetail emailConflict(EmailConflictException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 }
