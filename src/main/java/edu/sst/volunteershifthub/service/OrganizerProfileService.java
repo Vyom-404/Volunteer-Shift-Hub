@@ -18,7 +18,7 @@ public class OrganizerProfileService {
     }
     public OrganizerProfileResponse findById(Long id) { return repository.findById(id).map(OrganizerProfileResponse::from).orElseThrow(() -> new ResourceNotFoundException("Organizer profile", id)); }
     public List<OrganizerProfileResponse> findAll() { return repository.findAll().stream().map(OrganizerProfileResponse::from).toList(); }
-    public List<OrganizerProfileResponse> searchByTag(String tag) { return repository.findDistinctByTag(tag).stream().map(OrganizerProfileResponse::from).toList(); }
+    public List<OrganizerProfileResponse> searchByTag(String tag) { return repository.findDistinctByTag(tag.trim()).stream().map(OrganizerProfileResponse::from).toList(); }
     @Transactional
     public OrganizerProfileResponse replace(Long id, OrganizerProfileReplaceRequest r) {
         OrganizerProfile p = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Organizer profile", id));
