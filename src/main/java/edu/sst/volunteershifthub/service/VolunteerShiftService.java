@@ -16,7 +16,7 @@ public class VolunteerShiftService {
     public VolunteerShiftResponse create(VolunteerShiftCreateRequest r) { return VolunteerShiftResponse.from(shifts.save(new VolunteerShift(r.title(), r.description(), r.causeTags(), owner(r.organizerId())))); }
     public VolunteerShiftResponse findById(Long id) { return shifts.findById(id).map(VolunteerShiftResponse::from).orElseThrow(() -> new ResourceNotFoundException("Volunteer shift", id)); }
     public List<VolunteerShiftResponse> findAll() { return shifts.findAll().stream().map(VolunteerShiftResponse::from).toList(); }
-    public List<VolunteerShiftResponse> searchByTag(String tag) { return shifts.findDistinctByTag(tag).stream().map(VolunteerShiftResponse::from).toList(); }
+    public List<VolunteerShiftResponse> searchByTag(String tag) { return shifts.findDistinctByTag(tag.trim()).stream().map(VolunteerShiftResponse::from).toList(); }
     public List<VolunteerShiftResponse> findByOwnerId(Long ownerId) { owner(ownerId); return shifts.findByOwner_Id(ownerId).stream().map(VolunteerShiftResponse::from).toList(); }
     @Transactional
     public VolunteerShiftResponse replace(Long id, VolunteerShiftReplaceRequest r) {
