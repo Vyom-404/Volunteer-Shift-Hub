@@ -10,13 +10,20 @@ public class OrganizerProfileService {
     private final OrganizerProfileRepository repository;
     public OrganizerProfileService(OrganizerProfileRepository repository) { this.repository = repository; }
     public OrganizerProfileResponse create(OrganizerProfileRequest r) { return OrganizerProfileResponse.from(repository.save(new OrganizerProfile(r.organizationName(), r.contactEmail(), r.mission(), r.causes()))); }
-    public OrganizerProfileResponse get(Long id) { return repository.findById(id).map(OrganizerProfileResponse::from).orElseThrow(() -> new ResourceNotFoundException("Organizer profile", id)); }
-    public List<OrganizerProfileResponse> all() { return repository.findAll().stream().map(OrganizerProfileResponse::from).toList(); }
-    public List<OrganizerProfileResponse> byCause(String cause) { return repository.findDistinctByCausesIgnoreCase(cause).stream().map(OrganizerProfileResponse::from).toList(); }
-    public OrganizerProfileResponse update(Long id, OrganizerProfileRequest r) {
+    public OrganizerProfileResponse findById(Long id) { return repository.findById(id).map(OrganizerProfileResponse::from).orElseThrow(() -> new ResourceNotFoundException("Organizer profile", id)); }
+    public List<OrganizerProfileResponse> findAll() { return repository.findAll().stream().map(OrganizerProfileResponse::from).toList(); }
+    public List<OrganizerProfileResponse> searchByTag(String tag) { return repository.findDistinctByCausesIgnoreCase(tag).stream().map(OrganizerProfileResponse::from).toList(); }
+    public OrganizerProfileResponse replace(Long id, OrganizerProfileRequest r) {
         OrganizerProfile p = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Organizer profile", id));
         p.setOrganizationName(r.organizationName()); p.setContactEmail(r.contactEmail()); p.setMission(r.mission()); p.setCauses(r.causes());
         return OrganizerProfileResponse.from(repository.save(p));
     }
-    public void delete(Long id) { if (!repository.existsById(id)) throw new ResourceNotFoundException("Organizer profile", id); repository.deleteById(id); }
+    public OrganizerProfileResponse patch(Long id, OrganizerProfilePatchRequest r) {
+        OrganizerProfile p = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Organizer profile", id));
+        if (r.organizationName() != null) p.setOrganizationName(r.organizationName());
+        if (r.contactEmail() != null) p.setContactEmail(r.contactEmail());
+        if (r.mission() != null) p.setMission(r.mission());
+        if (r.causes() != null) p.setCauses(r.causes());
+        return OrganizerProfileResponse.from(repository.save(p));
+    }
 }
