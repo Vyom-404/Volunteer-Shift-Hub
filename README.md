@@ -68,3 +68,39 @@ curl 'http://localhost:8080/api/listings/by-owner/1'
 
 Authentication, pagination, event publishing, capacity, sign-ups, and
 cancellations are outside this lab's scope.
+
+## DTO update behavior
+
+Each resource has separate create, replace, patch, and response DTOs. `PUT`
+requires the complete editable representation and replaces all editable fields.
+`PATCH` changes only non-null fields that are present in the JSON object. In the
+current DTO mapping, an omitted field and an explicit JSON `null` both deserialize
+to Java `null`, so both mean “leave this field unchanged.” To clear a nullable
+field, a dedicated clear operation or a presence-aware patch DTO would be needed;
+this API does not treat `null` as a clear instruction. For example, patching only
+`{"mission":"Organizes riverside cleanups"}` preserves organization name,
+contact email, and causes. The listing equivalent preserves title, tags, and owner.
+
+## Verification checklist
+
+Import `postman/Volunteer-Shift-Hub.postman_collection.json` into Postman, start
+the application with PostgreSQL available, and run the collection in order. It
+checks profile and listing create, list, retrieve, replace, patch, mixed-case
+tag search, empty search results, existing and unknown owners, invalid input,
+missing records, duplicate email, and DTO response fields. Its PATCH assertions
+check that fields omitted from the request remain unchanged.
+
+For persistence across restart, run the collection through the create requests,
+record the returned IDs, stop the application, start it again against the same
+PostgreSQL database, then rerun the retrieve requests with those IDs. The expected
+result is the same profile and listing data after restart. This requires the same
+database and schema; `ddl-auto=update` retains the tables and rows.
+
+### Verification status in this workspace
+
+The collection and checklist are provided, but live API and restart verification
+could not be completed here: PostgreSQL at `localhost:5432` did not respond, the
+Maven build was blocked by an inaccessible local Maven lock, and GitHub DNS was
+unavailable during the environment check. No live success is claimed. Run the
+collection in an environment with the configured database to complete those
+checks.
