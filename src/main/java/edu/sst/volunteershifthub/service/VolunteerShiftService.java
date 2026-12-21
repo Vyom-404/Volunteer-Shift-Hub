@@ -10,12 +10,12 @@ public class VolunteerShiftService {
     private final VolunteerShiftRepository shifts;
     private final OrganizerProfileRepository organizers;
     public VolunteerShiftService(VolunteerShiftRepository shifts, OrganizerProfileRepository organizers) { this.shifts = shifts; this.organizers = organizers; }
-    public VolunteerShiftResponse create(VolunteerShiftRequest r) { return VolunteerShiftResponse.from(shifts.save(new VolunteerShift(r.title(), r.description(), r.causeTags(), owner(r.organizerId())))); }
+    public VolunteerShiftResponse create(VolunteerShiftCreateRequest r) { return VolunteerShiftResponse.from(shifts.save(new VolunteerShift(r.title(), r.description(), r.causeTags(), owner(r.organizerId())))); }
     public VolunteerShiftResponse findById(Long id) { return shifts.findById(id).map(VolunteerShiftResponse::from).orElseThrow(() -> new ResourceNotFoundException("Volunteer shift", id)); }
     public List<VolunteerShiftResponse> findAll() { return shifts.findAll().stream().map(VolunteerShiftResponse::from).toList(); }
-    public List<VolunteerShiftResponse> searchByTag(String tag) { return shifts.findDistinctByCauseTagsIgnoreCase(tag).stream().map(VolunteerShiftResponse::from).toList(); }
-    public List<VolunteerShiftResponse> findByOwnerId(Long ownerId) { owner(ownerId); return shifts.findByOrganizerId(ownerId).stream().map(VolunteerShiftResponse::from).toList(); }
-    public VolunteerShiftResponse replace(Long id, VolunteerShiftRequest r) {
+    public List<VolunteerShiftResponse> searchByTag(String tag) { return shifts.findDistinctByTag(tag).stream().map(VolunteerShiftResponse::from).toList(); }
+    public List<VolunteerShiftResponse> findByOwnerId(Long ownerId) { owner(ownerId); return shifts.findByOwner_Id(ownerId).stream().map(VolunteerShiftResponse::from).toList(); }
+    public VolunteerShiftResponse replace(Long id, VolunteerShiftReplaceRequest r) {
         VolunteerShift s = shifts.findById(id).orElseThrow(() -> new ResourceNotFoundException("Volunteer shift", id));
         s.setTitle(r.title()); s.setDescription(r.description()); s.setCauseTags(r.causeTags()); s.setOrganizer(owner(r.organizerId()));
         return VolunteerShiftResponse.from(shifts.save(s));
