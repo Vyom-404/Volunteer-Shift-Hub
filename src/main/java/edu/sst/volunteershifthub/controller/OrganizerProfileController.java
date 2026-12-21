@@ -12,10 +12,10 @@ public class OrganizerProfileController {
     private final OrganizerProfileService service;
     public OrganizerProfileController(OrganizerProfileService service) { this.service = service; }
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
-    public OrganizerProfileResponse create(@Valid @RequestBody OrganizerProfileRequest request) { return service.create(request); }
+    public OrganizerProfileResponse create(@Valid @RequestBody OrganizerProfileCreateRequest request) { return service.create(request); }
     @GetMapping public List<OrganizerProfileResponse> findAll() { return service.findAll(); }
     @GetMapping("/{id}") public OrganizerProfileResponse findById(@PathVariable Long id) { return service.findById(id); }
-    @PutMapping("/{id}") public OrganizerProfileResponse replace(@PathVariable Long id, @Valid @RequestBody OrganizerProfileRequest request) { return service.replace(id, request); }
+    @PutMapping("/{id}") public OrganizerProfileResponse replace(@PathVariable Long id, @Valid @RequestBody OrganizerProfileReplaceRequest request) { return service.replace(id, request); }
     @PatchMapping("/{id}") public OrganizerProfileResponse patch(@PathVariable Long id, @Valid @RequestBody OrganizerProfilePatchRequest request) { return service.patch(id, request); }
     @GetMapping("/search") public List<OrganizerProfileResponse> searchByTag(@RequestParam String tag) { return service.searchByTag(tag); }
 }
