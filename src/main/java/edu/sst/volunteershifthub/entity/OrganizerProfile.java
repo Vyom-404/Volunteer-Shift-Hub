@@ -15,7 +15,7 @@ public class OrganizerProfile {
     @Column(length = 4000)
     private String mission;
     @ElementCollection
-    @CollectionTable(name = "organizer_cause_tags", joinColumns = @JoinColumn(name = "organizer_id"))
+    @CollectionTable(name = "organizer_cause_tags", joinColumns = @JoinColumn(name = "organizer_id"), indexes = @Index(name = "idx_organizer_cause_tag", columnList = "cause_tag"))
     @Column(name = "cause_tag", nullable = false)
     private List<String> causes = new ArrayList<>();
     @OneToMany(mappedBy = "organizer", cascade = CascadeType.ALL, orphanRemoval = true)
