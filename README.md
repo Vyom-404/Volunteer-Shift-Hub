@@ -7,10 +7,20 @@ emails are unique.
 
 ## Run locally
 
-The default connection expects PostgreSQL at `localhost:5432`, with database
-`volunteer_shift_hub` and credentials `postgres` / `postgres`. Override these
-settings with `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`.
-Hibernate updates the schema on startup (`spring.jpa.hibernate.ddl-auto=update`).
+The default connection expects PostgreSQL at `localhost:5432` and a database
+named `volunteer_shift_hub`. It uses the current operating-system username and
+an empty password by default, which works with passwordless local PostgreSQL
+authentication. Override these settings with `DATABASE_URL`,
+`DATABASE_USERNAME`, and `DATABASE_PASSWORD`. Hibernate updates the schema on
+startup (`spring.jpa.hibernate.ddl-auto=update`).
+
+With Postgres.app running, create the database from a terminal with:
+
+```sh
+psql -d postgres
+```
+
+Then enter `CREATE DATABASE volunteer_shift_hub;` and quit with `\q`.
 
 ```sh
 ./mvnw spring-boot:run
@@ -96,11 +106,16 @@ PostgreSQL database, then rerun the retrieve requests with those IDs. The expect
 result is the same profile and listing data after restart. This requires the same
 database and schema; `ddl-auto=update` retains the tables and rows.
 
-### Verification status in this workspace
+### Verification results
 
-The collection and checklist are provided, but live API and restart verification
-could not be completed here: PostgreSQL at `localhost:5432` did not respond, the
-Maven build was blocked by an inaccessible local Maven lock, and GitHub DNS was
-unavailable during the environment check. No live success is claimed. Run the
-collection in an environment with the configured database to complete those
-checks.
+- `./mvnw clean -DskipTests compile` completed successfully.
+- `./mvnw test` completed successfully (1 test, 0 failures).
+- The application started and connected to PostgreSQL at
+  `jdbc:postgresql://localhost:5432/volunteer_shift_hub` using the local
+  passwordless role.
+- The API checklist passed for both resources: create, list, retrieve, replace,
+  patch, mixed-case tag search, no matches, invalid input, missing records,
+  duplicate email, and existing/unknown owner lookups. The PATCH checks confirmed
+  omitted fields were preserved.
+- After stopping and restarting the application, GET `/api/profiles/1` and
+  `/api/listings/1` returned the records created during verification.
