@@ -7,16 +7,16 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/shifts")
+@RequestMapping("/api/listings")
 public class VolunteerShiftController {
     private final VolunteerShiftService service;
     public VolunteerShiftController(VolunteerShiftService service) { this.service = service; }
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
-    public VolunteerShiftResponse createVolunteerShift(@Valid @RequestBody VolunteerShiftRequest request) { return service.create(request); }
-    @GetMapping public List<VolunteerShiftResponse> getVolunteerShifts(@RequestParam(required = false) String tag) { return tag == null ? service.all() : service.byTag(tag); }
-    @GetMapping("/{shiftId}") public VolunteerShiftResponse getVolunteerShift(@PathVariable Long shiftId) { return service.get(shiftId); }
-    @PutMapping("/{shiftId}") public VolunteerShiftResponse updateVolunteerShift(@PathVariable Long shiftId, @Valid @RequestBody VolunteerShiftRequest request) { return service.update(shiftId, request); }
-    @DeleteMapping("/{shiftId}") @ResponseStatus(HttpStatus.NO_CONTENT) public void deleteVolunteerShift(@PathVariable Long shiftId) { service.delete(shiftId); }
-    @GetMapping("/organizer/{organizerId}") public List<VolunteerShiftResponse> getOrganizerVolunteerShifts(@PathVariable Long organizerId) { return service.byOrganizer(organizerId); }
-    @GetMapping("/organizer/{organizerId}/{shiftId}") public VolunteerShiftResponse getOrganizerVolunteerShift(@PathVariable Long organizerId, @PathVariable Long shiftId) { return service.getByOrganizer(organizerId, shiftId); }
+    public VolunteerShiftResponse create(@Valid @RequestBody VolunteerShiftRequest request) { return service.create(request); }
+    @GetMapping public List<VolunteerShiftResponse> findAll() { return service.findAll(); }
+    @GetMapping("/{id}") public VolunteerShiftResponse findById(@PathVariable Long id) { return service.findById(id); }
+    @PutMapping("/{id}") public VolunteerShiftResponse replace(@PathVariable Long id, @Valid @RequestBody VolunteerShiftRequest request) { return service.replace(id, request); }
+    @PatchMapping("/{id}") public VolunteerShiftResponse patch(@PathVariable Long id, @Valid @RequestBody VolunteerShiftPatchRequest request) { return service.patch(id, request); }
+    @GetMapping("/search") public List<VolunteerShiftResponse> searchByTag(@RequestParam String tag) { return service.searchByTag(tag); }
+    @GetMapping("/by-owner/{ownerId}") public List<VolunteerShiftResponse> findByOwnerId(@PathVariable Long ownerId) { return service.findByOwnerId(ownerId); }
 }
