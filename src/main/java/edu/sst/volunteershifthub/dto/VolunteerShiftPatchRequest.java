@@ -5,10 +5,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Pattern;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 
 public record VolunteerShiftPatchRequest(
-    @Pattern(regexp = ".*\\S.*") @Size(max = 255) String title,
-    @Pattern(regexp = ".*\\S.*") @Size(max = 4000) String description,
-    List<@NotBlank @Size(max = 100) String> causeTags,
-    @Positive Long organizerId
+    @JsonSetter(nulls = Nulls.FAIL) @Pattern(regexp = ".*\\S.*") @TrimmedLength(min = 2, max = 100) String title,
+    @JsonSetter(nulls = Nulls.FAIL) @Pattern(regexp = ".*\\S.*") @TrimmedLength(min = 5, max = 1000) String description,
+    @JsonSetter(nulls = Nulls.FAIL) @Size(max = 10) List<@NotBlank @TrimmedLength(min = 1, max = 40) String> causeTags,
+    @JsonSetter(nulls = Nulls.FAIL) @Positive Long organizerId
 ) {}
